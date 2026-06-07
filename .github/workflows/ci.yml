@@ -1,0 +1,73 @@
+# Name of your workflow — shows up in GitHub Actions tab
+name: Blog App CI
+
+# WHEN should this run?
+# on every push to main branch OR on every pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# WHAT should it do?
+jobs:
+
+  # Job 1 — Test & Build the Frontend
+  frontend:
+    name: Frontend - Install & Build
+    runs-on: ubuntu-latest   # Run on a fresh Ubuntu machine in cloud
+
+    steps:
+      # Step 1: Download your code onto the cloud machine
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      # Step 3: Install dependencies (npm install)
+      - name: Install dependencies
+        run: npm install
+
+      # Step 4: Build the app (vite build)
+      - name: Build frontend
+        run: npm run build
+
+      # Step 5: Show success message
+      - name: Done
+        run: echo "✅ Frontend built successfully!"
+
+  # Job 2 — Test the Backend
+  backend:
+    name: Backend - Install & Check
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download your code
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # Step 3: Install backend dependencies
+      - name: Install backend dependencies
+        working-directory: ./server
+        run: npm install
+
+      # Step 4: Check if server file exists
+      - name: Verify server file
+        run: |
+          if [ -f "server/index.js" ]; then
+            echo "✅ Server file found!"
+          else
+            echo "❌ Server file missing!"
+            exit 1
+          fi
